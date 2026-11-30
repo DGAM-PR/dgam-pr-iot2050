@@ -77,6 +77,13 @@ jobs:
             --runtime-args "-v isar-sstate-cache:/var/cache/isar/sstate-cache -v isar-downloads:/var/cache/isar/downloads" \
             build kas/${{ matrix.target }}-dgam-pr.yml
 
+      - name: Upload BitBake logs on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bitbake-logs-${{ matrix.target }}
+          path: build/tmp/work/**/temp/log.do_*
+
       # ------------------------------------------------------------------ #
       # Artifact copy — only on success, writes to /data.                  #
       # ------------------------------------------------------------------ #
