@@ -47,6 +47,10 @@ local_conf_header:
     # Node-RED feature
     IOT2050_NODE_RED_SUPPORT = "1"
     IOT2050_META_NODE_RED_PACKAGES = "mraa node-red node-red-gpio node-red-contrib-opcua node-red-contrib-modbus node-red-contrib-s7 node-red-node-serialport node-red-contrib-buffer-parser"
+  dl_dir: |
+    # Use the persistent isar-downloads volume mounted by the CI workflow.
+    # Pre-seed it (e.g. u-boot-2025.04.tar.bz2) if an upstream host is unreachable from the runner.
+    DL_DIR = "/var/cache/isar/downloads"
   package-lock: |
     # 2026-03-23 17:13:35 UTC
     # 18:13:35 in your local Amsterdam time, UTC+1
