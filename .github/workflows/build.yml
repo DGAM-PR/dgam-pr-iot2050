@@ -59,6 +59,15 @@ jobs:
       # Named Docker volumes persist the BitBake caches between runs;       #
       # they are NOT pruned by the cleanup step.                            #
       # ------------------------------------------------------------------ #
+      # Named volumes are created root-owned; the build runs as the runner user.
+      - name: Make cache volumes writable for the runner user
+        run: |
+          set -euo pipefail
+          docker run --rm --entrypoint "" \
+            -v isar-sstate-cache:/sstate -v isar-downloads:/downloads \
+            debian:stable-slim \
+            chown -R "$(id -u):$(id -g)" /sstate /downloads
+
       - name: Build (${{ matrix.target }})
         id: build
         run: |
