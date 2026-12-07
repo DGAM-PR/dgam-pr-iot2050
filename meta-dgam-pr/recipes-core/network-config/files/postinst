@@ -5,6 +5,17 @@
 # dpkg-raw packaging step can override the permissions set during do_install.
 chmod 600 /etc/NetworkManager/system-connections/eno2-static.nmconnection
 
+# VPN-facing device only: map the hostname to the static LAN IP instead of
+# loopback. kube-apiserver's node proxy rejects loopback addresses, which breaks
+# Portainer node metrics. iot2050-base-packages (a dependency, so configured
+# first) appends "127.0.0.1 <hostname>" to /etc/hosts; replace that line.
+NM_PROFILE=/etc/NetworkManager/system-connections/eno2-static.nmconnection
+if grep -q '^addresses=192\.168\.1\.3/' "$NM_PROFILE"; then
+    H=$(cat /etc/hostname)
+    sed -i "/[[:space:]]$H\$/d" /etc/hosts
+    printf '192.168.1.3\t%s\n' "$H" >> /etc/hosts
+fi
+
 # Reload NM connection profiles so the new profile is picked up immediately
 # (nmcli may not be available during early image setup, so guard against that)
 if command -v nmcli > /dev/null 2>&1; then

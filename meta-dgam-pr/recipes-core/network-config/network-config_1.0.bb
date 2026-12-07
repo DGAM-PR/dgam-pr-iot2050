@@ -16,7 +16,9 @@ SRC_URI = " \
     file://postinst \
 "
 
-DEBIAN_DEPENDS = "network-manager"
+# iot2050-base-packages writes the /etc/hosts hostname line that postinst rewrites;
+# depending on it makes dpkg configure it first.
+DEBIAN_DEPENDS = "network-manager, iot2050-base-packages"
 
 do_install() {
     install -d ${D}/etc/NetworkManager/system-connections
